@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["lambda:UpdateFunctionCode", "lambda:GetFunction", "lambda:GetFunctionConfiguration"],
+      "Resource": [
+        "arn:aws:lambda:ca-central-1:<ACCOUNT_ID>:function:weather_ingest",
+        "arn:aws:lambda:ca-central-1:<ACCOUNT_ID>:function:weather_store"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# The Lambda functions need nothing extra: they use the standard library and boto3,
+# which AWS Lambda already includes. These are for running things on your laptop.
+boto3          # only if you set USE_AWS = True in the notebook
+pandas         # notebook
+matplotlib     # notebook

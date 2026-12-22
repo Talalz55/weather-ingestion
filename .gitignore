@@ -1,0 +1,6 @@
+local_s3/
+__pycache__/
+*.zip
+web-identity-token
+.DS_Store
+.ipynb_checkpoints/

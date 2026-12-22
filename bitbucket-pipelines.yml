@@ -1,0 +1,30 @@
+# Every push to main: run the tests, then deploy both Lambdas to AWS.
+# Needs the repository variable AWS_ROLE_ARN (see README, "Bitbucket Pipelines").
+
+pipelines:
+  branches:
+    main:
+      - step:
+          name: Test and package
+          image: python:3.12
+          script:
+            - python -m unittest discover tests -v
+            - cd lambdas/weather_ingest && python -m zipfile -c ../../weather_ingest.zip lambda_function.py && cd ../..
+            - cd lambdas/weather_store && python -m zipfile -c ../../weather_store.zip lambda_function.py && cd ../..
+          artifacts:
+            - weather_ingest.zip
+            - weather_store.zip
+      - step:
+          name: Deploy to AWS
+          image: amazon/aws-cli
+          deployment: production
+          oidc: true
+          script:
+            - export AWS_REGION=ca-central-1
+            - export AWS_WEB_IDENTITY_TOKEN_FILE=$(pwd)/web-identity-token
+            - echo $BITBUCKET_STEP_OIDC_TOKEN > $(pwd)/web-identity-token
+            - aws lambda update-function-code --function-name weather_ingest --zip-file fileb://weather_ingest.zip --query LastModified
+            - aws lambda update-function-code --function-name weather_store --zip-file fileb://weather_store.zip --query LastModified
+            - aws lambda wait function-updated-v2 --function-name weather_ingest
+            - aws lambda wait function-updated-v2 --function-name weather_store
+            - echo "Deployed both Lambdas"
